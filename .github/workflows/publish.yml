@@ -1,22 +1,28 @@
-# Publishes new versions to the Comfy Registry (https://registry.comfy.org).
-# Triggered by pushing a version tag (e.g. v0.1.0) or manually via the
-# Actions tab. Requires a repository secret `REGISTRY_ACCESS_TOKEN` holding a
-# Comfy Registry API key (registry.comfy.org -> account -> API keys).
 name: Publish to Comfy registry
 on:
   workflow_dispatch:
   push:
-    tags:
-      - "v*"
+    branches:
+      - main
+      - master
+    paths:
+      - "pyproject.toml"
+
+permissions:
+  issues: write
 
 jobs:
   publish-node:
+    name: Publish Custom Node to registry
     runs-on: ubuntu-latest
+    if: ${{ github.repository_owner == 'xiake-1' }}
     steps:
       - name: Check out code
         uses: actions/checkout@v4
-
-      - name: Publish node
-        uses: Comfy-Org/publish-node-action@main
         with:
+          submodules: true
+      - name: Publish Custom Node
+        uses: Comfy-Org/publish-node-action@v1
+        with:
+          ## Add your own personal access token to your Github Repository secrets and reference it here.
           personal_access_token: ${{ secrets.REGISTRY_ACCESS_TOKEN }}
